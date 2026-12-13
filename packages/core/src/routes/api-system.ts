@@ -8,6 +8,10 @@
 import { Hono } from 'hono'
 import type { Bindings, Variables } from '../app'
 import { getCollectionRegistry } from '../services/collection-registry'
+import {
+  toDocumentCountSummary,
+  type DocumentCountRow
+} from '../utils/document-count'
 
 export const apiSystemRoutes = new Hono<{ Bindings: Bindings; Variables: Variables }>()
 
@@ -110,6 +114,7 @@ apiSystemRoutes.get('/info', (c) => {
       api: '/api',
       auth: '/auth',
       health: '/api/system/health',
+      documentCount: '/api/system/document-count',
       docs: '/docs'
     },
     features: {
@@ -181,6 +186,27 @@ apiSystemRoutes.get('/stats', async (c) => {
   } catch (error) {
     console.error('Stats query failed:', error)
     return c.json({ error: 'Failed to fetch system statistics' }, 500)
+  }
+})
+
+/**
+ * Document count summary (tenant-scoped)
+ * GET /api/system/document-count
+ */
+apiSystemRoutes.get('/document-count', async (c) => {
+  try {
+    const row = await c.env.DB.prepare(`
+      SELECT
+        SUM(CASE WHEN is_current_draft = 1 AND deleted_at IS NULL THEN 1 ELSE 0 END) AS current_drafts,
+        SUM(CASE WHEN is_published = 1 AND deleted_at IS NULL THEN 1 ELSE 0 END) AS published
+      FROM documents
+      WHERE tenant_id = ?
+    `).bind('default').first() as DocumentCountRow | null
+
+    return c.json(toDocumentCountSummary(row))
+  } catch (error) {
+    console.error('Document count query failed:', error)
+    return c.json({ error: 'Failed to fetch document count' }, 500)
   }
 })
 
