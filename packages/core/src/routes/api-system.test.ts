@@ -290,6 +290,67 @@ describe('API System Routes', () => {
     })
   })
 
+  describe('GET /api/system/document-count', () => {
+    it('should return current draft and published counts', async () => {
+      const env = createMockEnv({
+        DB: {
+          prepare: vi.fn().mockReturnValue({
+            bind: vi.fn().mockReturnThis(),
+            first: vi.fn().mockResolvedValue({ current_drafts: 4, published: 1 })
+          })
+        }
+      })
+      const app = createTestApp(env)
+
+      const res = await app.request('/api/system/document-count')
+      const json = await res.json()
+
+      expect(res.status).toBe(200)
+      expect(json.currentDrafts).toBe(4)
+      expect(json.published).toBe(1)
+      expect(json.timestamp).toBeDefined()
+    })
+
+    it('should return zeros when the aggregate row is null', async () => {
+      const env = createMockEnv({
+        DB: {
+          prepare: vi.fn().mockReturnValue({
+            bind: vi.fn().mockReturnThis(),
+            first: vi.fn().mockResolvedValue(null)
+          })
+        }
+      })
+      const app = createTestApp(env)
+
+      const res = await app.request('/api/system/document-count')
+      const json = await res.json()
+
+      expect(res.status).toBe(200)
+      expect(json.currentDrafts).toBe(0)
+      expect(json.published).toBe(0)
+    })
+
+    it('should return 500 on database error', async () => {
+      const env = createMockEnv({
+        DB: {
+          prepare: vi.fn().mockReturnValue({
+            bind: vi.fn().mockReturnThis(),
+            first: vi.fn().mockRejectedValue(new Error('DB Error'))
+          })
+        }
+      })
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+      const app = createTestApp(env)
+
+      const res = await app.request('/api/system/document-count')
+      const json = await res.json()
+
+      expect(res.status).toBe(500)
+      expect(json.error).toBe('Failed to fetch document count')
+      consoleSpy.mockRestore()
+    })
+  })
+
   describe('GET /api/system/ping', () => {
     it('should return pong with latency', async () => {
       const app = createTestApp()
