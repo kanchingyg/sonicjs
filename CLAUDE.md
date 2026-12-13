@@ -1,5 +1,7 @@
 # SonicJS AI Development Guidelines
 
+@AGENTS.md
+
 Cloudflare-native headless CMS built with **Hono.js** + TypeScript on **Cloudflare Workers** / **D1**.
 
 ## Core Technology Stack
