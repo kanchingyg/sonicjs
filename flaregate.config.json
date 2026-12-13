@@ -1,0 +1,11 @@
+{
+  "lint": "none",
+  "testRunner": "vitest",
+  "sources": [
+    "packages/core/src/**/*.{ts,tsx,mts,cts,js,mjs,jsx}"
+  ],
+  "tests": [
+    "packages/core/src/**/*.{test,spec}.{ts,tsx,mts,js,mjs}"
+  ],
+  "security": "warn"
+}

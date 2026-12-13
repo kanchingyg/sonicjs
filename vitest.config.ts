@@ -6,7 +6,11 @@ export default defineConfig({
     ...vitestReporting('root-unit'),
     globals: true,
     environment: 'node',
-    include: ['src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
+    // Include packages/core so `vitest list` (flaregate) discovers workspace tests from the repo root.
+    include: [
+      'packages/core/src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}',
+      'src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}',
+    ],
     exclude: ['node_modules', 'dist', '.next'],
     coverage: {
       provider: 'v8',
