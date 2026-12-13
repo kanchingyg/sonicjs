@@ -9,6 +9,17 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bun run -s flaregate -- hook stop",
+            "timeout": 600
+          }
+        ]
+      }
     ]
   }
 }

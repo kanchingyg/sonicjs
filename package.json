@@ -56,7 +56,12 @@
 		"social:promote-blog": "node scripts/social/promote-blog.js",
 		"db:reset": "npm run setup:db --workspace=my-sonicjs-app",
 		"reset": "npm install && npm run db:reset",
-		"kill": "pkill workerd && npm run dev --workspace=my-sonicjs-app"
+		"kill": "pkill workerd && npm run dev --workspace=my-sonicjs-app",
+		"flaregate": "bunx -y github:kanchingyg/flaregate#e7fc5df",
+		"check": "bun run -s flaregate -- check",
+		"ship": "bun run -s flaregate -- ship",
+		"verify": "bun run -s flaregate -- verify",
+		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
 		"@headlessui/react": "^2.2.9",
@@ -79,6 +84,7 @@
 		"better-sqlite3": "12.11.1"
 	},
 	"devDependencies": {
+		"@biomejs/biome": "^2.6.10",
 		"@cloudflare/workers-types": "^5.20260724.1",
 		"@flakiness/flakiness-report": "0.36.0",
 		"@flakiness/playwright": "2.0.3",
